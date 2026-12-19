@@ -2263,7 +2263,6 @@ export default class StoryScene extends Phaser.Scene {
     this.hudContainer.add(this.txtMaterials);
     this.updateHudMaterials();
 
-    // Shard Harvest Counter (2 G$ per shard)
     this.txtHarvest = this.add.text(harvest.x, harvest.y, '◆ 0', {
       ...hud.fonts.value,
       color: '#38e1ff'
@@ -2520,7 +2519,6 @@ export default class StoryScene extends Phaser.Scene {
       }
       this.updateHudMaterials();
 
-      // Shard drop (2 G$ each, paid after UTC midnight) - rare drops!
       if (this.prizesOn) {
         const isBoss = enemy.mobType && enemy.mobType.startsWith('boss');
         const eliteTypes = ['bog_lurker', 'dread_bat', 'crypt_wraith', 'basalt_golem', 'void_stalker', 'hornet_guard', 'skeleton_warrior', 'cinder_drake', 'astral_shade', 'mirelurker'];
@@ -2892,18 +2890,6 @@ export default class StoryScene extends Phaser.Scene {
     });
   }
 
-  /**
-   * Settle the run with the server, once per life (runs.finish is idempotent, and the scene's own guards keep a second
-   * outcome from being reported). The totals are taken at this moment: kills and shards that come later, while the scene
-   * keeps running behind the end screen, are not part of the run and are not described by it.
-   */
-  /** Leaving through the pause menu ends the life like a death does: it is settled (not as a boss clear), not dropped. */
-  endRunOnLeave() {
-    if (this.isVictory || this.isGameOver) return; // already settled by its own ending
-    this.settleRun(false);
-  }
-
-  settleRun() { return Promise.resolve(); }
   triggerChapterVictory() {
     if (this.isVictory || this.isGameOver) return;
     this.isVictory = true;
@@ -2922,7 +2908,6 @@ export default class StoryScene extends Phaser.Scene {
       this.chapterIntroCard = null;
     }
 
-    this.runResultPromise = this.settleRun(true);
 
     if (this.chapterId === 1) {
       this.startDialogue([
@@ -2962,15 +2947,8 @@ export default class StoryScene extends Phaser.Scene {
     }
   }
 
-  /**
-   * The Shard Harvest line of an end screen, or null when there is nothing to say. It follows what the server accepted
-   * (gd/runs.js): "pending G$" only for a verified, recorded, unflagged run.
-   * `underBountyLine`: it sits under the victory banner's bounty line, which already says what a player who is not
-   * connected or verified is missing and why a run was not recorded. The death screen has no such line, so there the
-   * Shard line says it itself.
-   */
   shardsBadge() { return { text: this.sessionCrystalsCollected + ' shards gathered', color: '#62efff' }; }
-  bountyBadge() { return { text: 'Shrine restored', color: '#ffd700', shards: this.shardsBadge() }; }
+  victoryBadge() { return { text: 'Shrine restored', color: '#ffd700', shards: this.shardsBadge() }; }
   showVictoryBanner() {
     sound.playBGM('victory');
     pauseService.hideButtons();
@@ -3019,9 +2997,6 @@ export default class StoryScene extends Phaser.Scene {
     }).setOrigin(0.5);
     banner.add(msg);
 
-    // Bounty line, and under it the Shard Harvest line. Both start from what is known now ("Saving your run...") and
-    // are redrawn when the server's answer arrives, and again once the wallet status has been refreshed (which is where
-    // the bounty amount comes from).
     const badgeStyle = (color) => ({
       fontFamily: 'Press Start 2P',
       fontSize: '5px',
@@ -3039,18 +3014,12 @@ export default class StoryScene extends Phaser.Scene {
     banner.add(shardBadge);
     const renderBadges = () => {
       if (!rewardBadge.active) return;
-      const next = this.bountyBadge();
+      const next = this.victoryBadge();
       rewardBadge.setText(next.text).setColor(next.color);
       shardBadge.setText(next.shards?.text ?? '').setColor(next.shards?.color ?? TONE_COLOR.muted);
       shardBadge.setY(rewardBadge.y + rewardBadge.height + 1);
     };
     renderBadges();
-    this.runResultPromise
-      ?.then(() => {
-        renderBadges();
-        return this.runRefreshPromise;
-      })
-      .then(renderBadges);
 
 
     let actionTaken = false;
@@ -3219,7 +3188,6 @@ export default class StoryScene extends Phaser.Scene {
       this.player.die();
     }
 
-    this.runResultPromise = this.settleRun(false);
 
     if (typeof window !== 'undefined' && window.touchController) {
       window.touchController.hide();
@@ -3256,8 +3224,6 @@ export default class StoryScene extends Phaser.Scene {
       color: '#ffaaaa'
     }).setOrigin(0.5).setScrollFactor(0).setDepth(501);
 
-    // What happened to this life's Shards. It starts from what is known now and is redrawn when the server's answer
-    // arrives: "pending G$" is only promised to a verified player whose run the server recorded without flags.
     const rewardLine = this.add.text(w / 2, h / 2 - 16, '', {
       fontFamily: 'Press Start 2P',
       fontSize: '5px',
@@ -3271,7 +3237,7 @@ export default class StoryScene extends Phaser.Scene {
       rewardLine.setText(next?.text ?? '').setColor(next?.color ?? TONE_COLOR.muted);
     };
     renderReward();
-    this.runResultPromise.then(renderReward);
+
 
     const hintText = this.add.text(w / 2, h / 2 + 42, '▶ TAP RETRY OR MAIN MENU TO CONTINUE ◀', {
       fontFamily: 'Press Start 2P',

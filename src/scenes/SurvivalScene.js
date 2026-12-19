@@ -955,7 +955,6 @@ export default class SurvivalScene extends Phaser.Scene {
 
     this.checkSpawnQueue();
 
-    // Shard drop (2 G$ each, paid after UTC midnight) - rare drops!
     if (this.prizesOn && enemy) {
       const isBoss = mobType === 'boss_gorgok';
       const eliteTypes = ['bog_lurker', 'dread_bat', 'crypt_wraith', 'basalt_golem', 'void_stalker', 'hornet_guard', 'skeleton_warrior', 'cinder_drake', 'astral_shade', 'mirelurker'];

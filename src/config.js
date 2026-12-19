@@ -206,7 +206,7 @@ export const GAME_CONFIG = {
       bane: { realm: 'woods', mul: 1.3 }
     },
     // Past the Glaive a blade needs a level reached in Endless (`minLevel`, the server's best-level count), forest materials earned
-    // there, and a G$ fee (server/config.js GAME.SHOP). Foes get tougher level by level (SURVIVAL.LEVELS); these keep pace. Each of
+
     // them, and the Glaive for the woods, is forged for one realm: against the beasts that live there (engine/levels.js BEASTS
     // `home`) it hits `bane.mul` times harder still.
     MOONSTEEL_BLADE: {
@@ -429,7 +429,6 @@ export const GAME_CONFIG = {
     PTS_PER_SECOND: 10,
     COMBO_INCREMENT: 0.2,
     MAX_COMBO: 4.0,
-    DAILY_PRIZE_POOL: 1000,
     WAVE_FAILSAFE_SECONDS: 45,
     WAVE_CLEAR_BONUS: 100,
     HP_SCALE_PER_WAVE: 0.3,
