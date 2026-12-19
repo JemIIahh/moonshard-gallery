@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opengame.io/schema/opengame.json",
+  "title": "Moonshard: Rift Atlas",
+  "tagline": "auto",
+  "description": "auto",
+  "genre": "auto",
+  "kind": "mod",
+  "basedOn": "Moonshard",
+  "build": {
+    "command": "npm run build",
+    "output": "dist"
+  },
+  "controls": "auto",
+  "players": "auto"
+}
